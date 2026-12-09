@@ -1,0 +1,11 @@
+{
+  "name": "expense-tracker-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Simple, minimal expense tracker packaged as an Android app with Capacitor",
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/cli": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  }
+}

@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Expense tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--ink:#17231f;--mute:#667570;--line:#dfe5e0;--acc:#0e6b5a;--accInk:#fff;--bar:#cfe0da;--bad:#b4402f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101714;--card:#18211d;--ink:#e8efeb;--mute:#8fa09a;--line:#27332e;--acc:#4cc2a6;--accInk:#08201a;--bar:#25352f;--bad:#ef8a78}}
+:root[data-theme="dark"]{--bg:#101714;--card:#18211d;--ink:#e8efeb;--mute:#8fa09a;--line:#27332e;--acc:#4cc2a6;--accInk:#08201a;--bar:#25352f;--bad:#ef8a78}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.nav b{font-size:15px;font-weight:600}
+.ic{background:none;border:1px solid var(--line);border-radius:10px;width:36px;height:36px;font-size:18px;line-height:1}
+.ic:disabled{opacity:.3;cursor:default}
+.total{font-size:52px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin:4px 0 2px}
+.sub{color:var(--mute);font-size:14px;margin:0}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}
+h2{font-size:14px;font-weight:600;margin:0 0 12px;color:var(--mute)}
+.amt{width:100%;font-size:30px;font-weight:600;border:0;border-bottom:2px solid var(--line);background:none;padding:4px 0;border-radius:0}
+.amt:focus{outline:none;border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{border:1px solid var(--line);background:none;border-radius:999px;padding:6px 12px;font-size:14px;display:flex;align-items:center;gap:6px}
+.chip i,.dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--c)}
+.chip[aria-checked="true"]{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.chip[aria-checked="true"] i{box-shadow:0 0 0 2px var(--accInk)}
+.cw{display:flex;align-items:center}
+.chip.hx{border-radius:999px 0 0 999px;padding-right:8px}
+.rm{border:1px solid var(--line);border-left:0;border-radius:0 999px 999px 0;background:none;color:var(--mute);padding:0 10px 0 6px;align-self:stretch;font-size:14px}
+.cw input{border:1px solid var(--line);background:none;border-radius:999px 0 0 999px;padding:6px 12px;width:130px;font-size:14px;min-width:0}
+.cw input+.chip{border-radius:0 999px 999px 0;margin-left:-1px}
+.row2{display:flex;gap:8px}
+.row2 input{border:1px solid var(--line);background:none;border-radius:10px;padding:10px 12px;min-width:0}
+#note{flex:1}
+.add{width:100%;margin-top:12px;background:var(--acc);color:var(--accInk);border:0;border-radius:10px;padding:12px;font-weight:600}
+.err{color:var(--bad);font-size:13px;min-height:18px;margin:6px 0 0}
+svg{display:block;width:100%;height:auto}
+.axis{display:flex;justify-content:space-between;color:var(--mute);font-size:12px;margin-top:4px}
+.cat{display:grid;grid-template-columns:90px 1fr auto;gap:10px;align-items:center;font-size:14px;margin:8px 0}
+.track{height:8px;background:var(--bar);border-radius:4px;overflow:hidden}
+.track span{display:block;height:100%;background:var(--c);border-radius:4px}
+.item{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.item small{display:block;color:var(--mute);font-size:12px}
+.del{background:none;border:0;color:var(--mute);font-size:13px;padding:4px 6px;border-radius:6px}
+.del.arm{color:var(--bad);font-weight:600}
+.empty{color:var(--mute);font-size:14px;margin:0}
+[hidden]{display:none!important}
+.tabs{display:flex;gap:4px;background:var(--line);border-radius:12px;padding:3px;margin-bottom:16px}
+.tabs button{flex:1;border:0;background:none;border-radius:9px;padding:8px;font-weight:600;color:var(--mute)}
+.tabs button[aria-selected="true"]{background:var(--card);color:var(--ink)}
+#custom input{flex:1}
+#custom{margin-bottom:12px}
+.cat small{color:var(--mute);font-weight:400;margin-left:4px}
+</style>
+</head>
+<body>
+<main>
+  <div class="tabs" role="tablist"><button role="tab" id="t1" aria-selected="true">Expenses</button><button role="tab" id="t2" aria-selected="false">Dashboard</button></div>
+  <div id="v1">
+  <div class="nav">
+    <button class="ic" id="prev" aria-label="Previous month">‹</button>
+    <b id="mlabel"></b>
+    <button class="ic" id="next" aria-label="Next month">›</button>
+  </div>
+  <div class="total" id="total">₹0</div>
+  <p class="sub" id="meta"></p>
+
+  <form class="sec" id="f" autocomplete="off">
+    <h2>Add expense</h2>
+    <input class="amt" id="amt" inputmode="decimal" placeholder="₹ Amount" aria-label="Amount in rupees">
+    <div class="chips" id="chips" role="radiogroup" aria-label="Category"></div>
+    <div class="row2">
+      <input id="note" placeholder="Note (optional)" maxlength="60" aria-label="Note">
+      <input id="date" type="date" aria-label="Date">
+    </div>
+    <p class="err" id="err" role="alert"></p>
+    <button class="add" type="submit">Add expense</button>
+  </form>
+
+  <section class="sec"><h2>Daily spending</h2><div id="chart"></div><div class="axis"><span>1</span><span id="last"></span></div></section>
+  <section class="sec"><h2>By category</h2><div id="cats"></div></section>
+  <section class="sec"><h2>Entries</h2><div id="list"></div></section>
+  </div>
+  <div id="v2" hidden>
+    <div class="chips" id="pr" role="radiogroup" aria-label="Period"></div>
+    <div class="row2" id="custom" hidden><input type="date" id="d1" aria-label="From date"><input type="date" id="d2" aria-label="To date"></div>
+    <div class="total" id="dt">₹0</div>
+    <p class="sub" id="dm"></p>
+    <section class="sec"><h2>Spending by type</h2><div id="dc"></div></section>
+  </div>
+</main>
+<script>
+var BASE=[["Food","#d9822b"],["Transport","#3b82c4"],["Bills","#8b6fd1"],["Shopping","#d1527a"],["Health","#2fa37a"],["Other","#7a8a85"]];
+var EXTRA=["#c9a227","#2a9d8f","#e76f51","#6d597a","#4d908e","#b56576","#8d6e63","#5c7cfa"];
+var CATS=BASE.slice(),CK="expenses:cats:v1";
+try{var sc=JSON.parse(localStorage.getItem(CK));if(Array.isArray(sc)&&sc.length)CATS=sc}catch(e){}
+function saveCats(){try{localStorage.setItem(CK,JSON.stringify(CATS))}catch(e){}}
+var KEY="expenses:v1",items=[],mem=null;
+try{items=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){items=mem||[]}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){mem=items}}
+var $=function(s){return document.querySelector(s)};
+var p2=function(n){return String(n).padStart(2,"0")};
+function iso(d){return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())}
+var money=function(n){return"₹"+Number(n).toLocaleString("en-IN",{maximumFractionDigits:2})};
+var now=new Date(),curM=iso(now).slice(0,7),month=curM,cat="Food";
+function mname(m){var a=m.split("-");return new Date(a[0],a[1]-1,1).toLocaleString("en-IN",{month:"long",year:"numeric"})}
+function shift(m,d){var a=m.split("-");var x=new Date(a[0],a[1]-1+d,1);return iso(x).slice(0,7)}
+function sum(a){return a.reduce(function(s,x){return s+x.amt},0)}
+
+var chips=$("#chips"),BN=BASE.map(function(c){return c[0]});
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function buildChips(){
+  chips.innerHTML="";
+  CATS.forEach(function(c){
+    var w=document.createElement("span");w.className="cw";
+    var b=document.createElement("button");b.type="button";b.className="chip";b.setAttribute("role","radio");b.style.setProperty("--c",c[1]);b.dataset.c=c[0];
+    var i=document.createElement("i"),t=document.createElement("span");t.textContent=c[0];b.appendChild(i);b.appendChild(t);
+    b.onclick=function(){cat=c[0];paint()};w.appendChild(b);
+    if(BN.indexOf(c[0])<0){b.classList.add("hx");var r=document.createElement("button");r.type="button";r.className="rm";r.textContent="×";r.setAttribute("aria-label","Remove "+c[0]);
+      r.onclick=function(){CATS=CATS.filter(function(x){return x[0]!==c[0]});saveCats();if(cat===c[0])cat="Other";buildChips()};w.appendChild(r)}
+    chips.appendChild(w)});
+  var n=document.createElement("button");n.type="button";n.className="chip";n.textContent="+ New type";n.onclick=newType;chips.appendChild(n);paint()}
+function newType(){
+  var w=document.createElement("span");w.className="cw";
+  var inp=document.createElement("input");inp.maxLength=20;inp.placeholder="e.g. Snacks";inp.setAttribute("aria-label","New type name");
+  var ok=document.createElement("button");ok.type="button";ok.className="chip";ok.textContent="Add";
+  function go(){var v=inp.value.trim();if(!v)return buildChips();v=v.charAt(0).toUpperCase()+v.slice(1);
+    var ex=CATS.filter(function(x){return x[0].toLowerCase()===v.toLowerCase()})[0];
+    if(ex)cat=ex[0];else{CATS.push([v,EXTRA[CATS.length%EXTRA.length]]);saveCats();cat=v}
+    buildChips()}
+  ok.onclick=go;inp.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();go()}else if(e.key==="Escape")buildChips()};
+  w.appendChild(inp);w.appendChild(ok);chips.replaceChild(w,chips.lastChild);inp.focus()}
+function paint(){[].forEach.call(chips.querySelectorAll(".chip[data-c]"),function(b){b.setAttribute("aria-checked",b.dataset.c===cat)})}
+$("#date").value=iso(now);buildChips();
+
+$("#f").onsubmit=function(e){e.preventDefault();
+  var v=parseFloat($("#amt").value.replace(/,/g,""));
+  if(!(v>0)){$("#err").textContent="Enter an amount greater than 0.";$("#amt").focus();return}
+  var d=$("#date").value||iso(now);
+  items.push({id:Date.now()+""+Math.random().toString(36).slice(2,6),amt:Math.round(v*100)/100,cat:cat,note:$("#note").value.trim(),date:d});
+  save();$("#err").textContent="";$("#amt").value="";$("#note").value="";month=d.slice(0,7);render();$("#amt").focus()};
+$("#prev").onclick=function(){month=shift(month,-1);render()};
+$("#next").onclick=function(){if(month<curM){month=shift(month,1);render()}};
+
+function color(n){for(var i=0;i<CATS.length;i++)if(CATS[i][0]===n)return CATS[i][1];for(var h=0,j=0;j<n.length;j++)h=(h*31+n.charCodeAt(j))>>>0;return EXTRA[h%EXTRA.length]}
+function render(){
+  var mi=items.filter(function(x){return x.date.slice(0,7)===month});
+  var tot=sum(mi),a=month.split("-"),dim=new Date(a[0],a[1],0).getDate();
+  $("#mlabel").textContent=mname(month);$("#next").disabled=month>=curM;
+  $("#total").textContent=money(tot);
+  var elapsed=month===curM?now.getDate():dim,prev=sum(items.filter(function(x){return x.date.slice(0,7)===shift(month,-1)}));
+  var m=[mi.length?money(tot/elapsed)+" per day":"No expenses yet"];
+  if(prev>0&&mi.length){var df=tot-prev;m.push(money(Math.abs(df))+(df>0?" more":" less")+" than "+new Date(a[0],a[1]-2,1).toLocaleString("en-IN",{month:"long"}))}
+  $("#meta").textContent=m.join(" · ");
+  // chart
+  var days=[];for(var i=0;i<dim;i++)days.push(0);
+  mi.forEach(function(x){days[+x.date.slice(8,10)-1]+=x.amt});
+  var mx=Math.max.apply(null,days.concat([1])),w=300/dim,s='<svg viewBox="0 0 300 80" role="img" aria-label="Spending per day">';
+  s+='<line x1="0" y1="79.5" x2="300" y2="79.5" stroke="var(--line)"/>';
+  days.forEach(function(v,i){var h=v?Math.max(3,v/mx*74):1.5;
+    s+='<rect x="'+(i*w+w*.15).toFixed(2)+'" y="'+(79-h).toFixed(2)+'" width="'+(w*.7).toFixed(2)+'" height="'+h.toFixed(2)+'" rx="1.5" fill="'+(v?"var(--acc)":"var(--bar)")+'"><title>'+(i+1)+": "+money(v)+"</title></rect>"});
+  $("#chart").innerHTML=s+"</svg>";$("#last").textContent=dim;
+  // categories
+  var by={};mi.forEach(function(x){by[x.cat]=(by[x.cat]||0)+x.amt});
+  var keys=Object.keys(by).sort(function(x,y){return by[y]-by[x]});
+  $("#cats").innerHTML=keys.length?keys.map(function(k){return'<div class="cat" style="--c:'+color(k)+'"><span>'+esc(k)+'</span><div class="track"><span style="width:'+(by[k]/tot*100).toFixed(1)+'%"></span></div><b>'+money(by[k])+"</b></div>"}).join(""):'<p class="empty">Nothing to show yet.</p>';
+  // list
+  var L=$("#list");L.innerHTML="";
+  if(!mi.length){L.innerHTML='<p class="empty">No expenses this month. Add your first one above.</p>';return}
+  mi.sort(function(x,y){return y.date<x.date?-1:y.date>x.date?1:0}).forEach(function(x){
+    var r=document.createElement("div");r.className="item";
+    var d=new Date(x.date+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+    r.innerHTML='<span class="dot" style="--c:'+color(x.cat)+'"></span><div><span class="n"></span><small>'+esc(x.cat)+" · "+d+"</small></div><b>"+money(x.amt)+"</b>";
+    r.querySelector(".n").textContent=x.note||x.cat;
+    var b=document.createElement("button");b.className="del";b.textContent="Delete";b.setAttribute("aria-label","Delete expense");
+    b.onclick=function(){if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent="Sure?";setTimeout(function(){b.classList.remove("arm");b.textContent="Delete"},3000);return}
+      items=items.filter(function(y){return y.id!==x.id});save();render()};
+    r.appendChild(b);L.appendChild(r)})}
+render();
+
+var per="month",PR=[["month","This month"],["last","Last month"],["7","Last 7 days"],["30","Last 30 days"],["year","This year"],["custom","Custom"]];
+var fd=function(s){return new Date(s+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})};
+function range(){var y=now.getFullYear(),m=now.getMonth(),back=function(n){return iso(new Date(y,m,now.getDate()-n))};
+  if(per==="month")return[iso(new Date(y,m,1)),iso(new Date(y,m+1,0))];
+  if(per==="last")return[iso(new Date(y,m-1,1)),iso(new Date(y,m,0))];
+  if(per==="7")return[back(6),iso(now)];
+  if(per==="30")return[back(29),iso(now)];
+  if(per==="year")return[y+"-01-01",y+"-12-31"];
+  var a=$("#d1").value||iso(now),b=$("#d2").value||iso(now);return a<=b?[a,b]:[b,a]}
+function buildPer(){var c=$("#pr");c.innerHTML="";PR.forEach(function(p){var b=document.createElement("button");b.type="button";b.className="chip";b.setAttribute("role","radio");b.setAttribute("aria-checked",per===p[0]);b.textContent=p[1];
+  b.onclick=function(){per=p[0];buildPer();$("#custom").hidden=per!=="custom";renderDash()};c.appendChild(b)})}
+function renderDash(){var r=range(),a=items.filter(function(x){return x.date>=r[0]&&x.date<=r[1]}),tot=sum(a),by={},n={};
+  a.forEach(function(x){by[x.cat]=(by[x.cat]||0)+x.amt;n[x.cat]=(n[x.cat]||0)+1});
+  var keys=Object.keys(by).sort(function(x,y){return by[y]-by[x]});
+  $("#dt").textContent=money(tot);
+  $("#dm").textContent=fd(r[0])+" – "+fd(r[1])+(a.length?" · "+a.length+(a.length>1?" entries":" entry"):"");
+  $("#dc").innerHTML=keys.length?keys.map(function(k){return'<div class="cat" style="--c:'+color(k)+'"><span>'+esc(k)+'</span><div class="track"><span style="width:'+(by[k]/tot*100).toFixed(1)+'%"></span></div><b>'+money(by[k])+'<small>'+Math.round(by[k]/tot*100)+'%</small></b></div>'}).join(""):'<p class="empty">No expenses in this period.</p>'}
+function show(k){$("#v1").hidden=k!==1;$("#v2").hidden=k!==2;$("#t1").setAttribute("aria-selected",k===1);$("#t2").setAttribute("aria-selected",k===2);if(k===2)renderDash()}
+$("#t1").onclick=function(){show(1)};$("#t2").onclick=function(){show(2)};
+$("#d1").value=iso(new Date(now.getFullYear(),now.getMonth(),1));$("#d2").value=iso(now);
+$("#d1").onchange=$("#d2").onchange=renderDash;
+buildPer();
+</script>
+</body>
+</html>
